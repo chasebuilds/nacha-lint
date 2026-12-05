@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>nacha-lint report</title>
+<style>:root{
+  --ink:#2a1d14; --muted:#6e5646; --glass:rgba(255,250,244,.50); --glass-strong:rgba(255,250,244,.74);
+  --edge:rgba(255,255,255,.70); --shadow:0 12px 32px rgba(110,60,25,.18); --base:#f3e2d1;
+  --p1:#f6ad74; --p2:#e7846f; --p3:#f2d27b; --p4:#d7a2c6; --p5:#9fc7b7;
+  --err:#b42318; --err-bg:rgba(180,35,24,.12); --warn:#93570a; --warn-bg:rgba(201,120,10,.15);
+  --ok:#1f7a3a; --ok-bg:rgba(31,122,58,.13); --info:#1d5fa8; --info-bg:rgba(29,95,168,.12);
+  --accent:#b8430f; --code:rgba(255,255,255,.58); --mark:rgba(234,88,12,.30); --dot:rgba(110,86,70,.35);
+color-scheme:light}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --ink:#f6ebe1; --muted:#cbb4a3; --glass:rgba(40,27,21,.55); --glass-strong:rgba(40,27,21,.78);
+  --edge:rgba(255,255,255,.13); --shadow:0 12px 32px rgba(0,0,0,.45); --base:#1a110d;
+  --p1:#8a4421; --p2:#7a2f3a; --p3:#76591f; --p4:#54305a; --p5:#24524a;
+  --err:#ff8b7e; --err-bg:rgba(255,120,100,.16); --warn:#f5c26b; --warn-bg:rgba(245,194,107,.15);
+  --ok:#7fd69a; --ok-bg:rgba(127,214,154,.14); --info:#8ab8f5; --info-bg:rgba(138,184,245,.15);
+  --accent:#ffb07a; --code:rgba(0,0,0,.30); --mark:rgba(255,140,70,.38); --dot:rgba(203,180,163,.30);
+color-scheme:dark}}
+:root[data-theme="dark"]{
+  --ink:#f6ebe1; --muted:#cbb4a3; --glass:rgba(40,27,21,.55); --glass-strong:rgba(40,27,21,.78);
+  --edge:rgba(255,255,255,.13); --shadow:0 12px 32px rgba(0,0,0,.45); --base:#1a110d;
+  --p1:#8a4421; --p2:#7a2f3a; --p3:#76591f; --p4:#54305a; --p5:#24524a;
+  --err:#ff8b7e; --err-bg:rgba(255,120,100,.16); --warn:#f5c26b; --warn-bg:rgba(245,194,107,.15);
+  --ok:#7fd69a; --ok-bg:rgba(127,214,154,.14); --info:#8ab8f5; --info-bg:rgba(138,184,245,.15);
+  --accent:#ffb07a; --code:rgba(0,0,0,.30); --mark:rgba(255,140,70,.38); --dot:rgba(203,180,163,.30);
+color-scheme:dark}
+
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--base);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+.backdrop{position:fixed;inset:0;z-index:-1;background:
+  radial-gradient(40% 50% at 12% 18%,var(--p1) 0,transparent 70%),
+  radial-gradient(35% 45% at 88% 12%,var(--p3) 0,transparent 70%),
+  radial-gradient(45% 50% at 78% 82%,var(--p2) 0,transparent 70%),
+  radial-gradient(35% 40% at 20% 88%,var(--p4) 0,transparent 70%),
+  radial-gradient(30% 35% at 52% 48%,var(--p5) 0,transparent 75%),var(--base);filter:saturate(115%)}
+.wrap{max-width:1120px;margin:0 auto;padding:20px 16px 40px}
+.glass{background:var(--glass);border:1px solid var(--edge);border-radius:22px;box-shadow:var(--shadow);
+  -webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%)}
+header.top{display:flex;flex-wrap:wrap;align-items:center;gap:14px 18px;padding:16px 20px;margin-bottom:18px}
+.brand{display:flex;align-items:center;gap:12px;min-width:0;flex:1 1 280px}
+.logo{display:grid;place-items:center;width:42px;height:42px;border-radius:14px;background:var(--accent);color:#fff;font-weight:800;letter-spacing:.5px;flex:none}
+h1{font-size:19px;margin:0;overflow-wrap:anywhere}
+h2{font-size:16px;margin:0 0 12px}
+.sub{margin:0;color:var(--muted);font-size:13px}
+.pill{display:inline-block;border-radius:999px;padding:6px 14px;font-weight:600;font-size:13px;border:1px solid var(--edge);background:var(--glass-strong);color:var(--ink);text-decoration:none;cursor:pointer;font-family:inherit}
+.status.fail{background:var(--err-bg);color:var(--err)}
+.status.pass{background:var(--ok-bg);color:var(--ok)}
+nav.pills{display:flex;flex-wrap:wrap;gap:6px;padding:5px;border-radius:999px;background:var(--glass);border:1px solid var(--edge)}
+nav.pills a{border:0;background:transparent}
+nav.pills a.active{background:var(--accent);color:#fff}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:12px;margin-bottom:18px}
+.tile{padding:14px 16px}
+.tile .k{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
+.tile .v{font-size:22px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums}
+.tile.bad .v{color:var(--err)} .tile.warnish .v{color:var(--warn)} .tile.good .v{color:var(--ok)}
+.panel{padding:18px 20px;margin-bottom:18px}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--edge);white-space:nowrap}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted)}
+td.num{text-align:right;font-variant-numeric:tabular-nums}
+tr.bad td{background:var(--err-bg)}
+.tag{display:inline-block;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:700}
+.tag.ok{background:var(--ok-bg);color:var(--ok)} .tag.bad{background:var(--err-bg);color:var(--err)}
+.tag.error{background:var(--err-bg);color:var(--err)} .tag.warning{background:var(--warn-bg);color:var(--warn)} .tag.info{background:var(--info-bg);color:var(--info)}
+details{border:1px solid var(--edge);border-radius:16px;padding:8px 12px;margin:8px 0;background:var(--glass-strong)}
+details details{background:transparent}
+summary{cursor:pointer;font-weight:600;overflow-wrap:anywhere}
+summary .meta{font-weight:400;color:var(--muted);font-size:13px;margin-left:6px}
+.finding{border:1px solid var(--edge);border-radius:18px;padding:12px 14px;margin:12px 0;background:var(--glass-strong)}
+.finding.sev-error{border-left:5px solid var(--err)} .finding.sev-warning{border-left:5px solid var(--warn)} .finding.sev-info{border-left:5px solid var(--info)}
+.fhead{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.fhead code{font-weight:700}
+.loc{font-variant-numeric:tabular-nums;color:var(--muted);font-size:13px}
+.msg{margin:8px 0}
+pre.rec{margin:0;padding:10px 12px;border-radius:12px;background:var(--code);overflow-x:auto;font:12.5px/1.45 ui-monospace,"Cascadia Mono",Consolas,Menlo,monospace}
+pre.rec .ruler{color:var(--muted)}
+pre.rec .sp{color:var(--dot)}
+pre.rec mark{background:var(--mark);color:inherit;border-radius:3px}
+pre.rec .caret{color:var(--accent);font-weight:700}
+.empty{color:var(--muted)}
+footer{color:var(--muted);font-size:12.5px;text-align:center;margin-top:8px}
+.js .tab[hidden]{display:none}
+@media (max-width:600px){header.top{padding:14px}.tile .v{font-size:19px}th,td{padding:6px 8px}}
+</style>
+</head>
+<body>
+<div class="backdrop" aria-hidden="true"></div>
+<div class="wrap">
+<header class="top glass"><div class="brand"><span class="logo">NL</span><div><h1>broken-totals.ach</h1><p class="sub">nacha-lint 0.1.0 report; 5 errors, 0 warnings, 0 info</p></div></div><span class="pill status fail">FAIL</span><nav class="pills" aria-label="Sections"><a class="pill active" href="#overview" data-tab="overview">Overview</a><a class="pill" href="#tree" data-tab="tree">File tree</a><a class="pill" href="#findings" data-tab="findings">Findings (5)</a></nav><button class="pill" id="theme" type="button">Theme</button></header>
+<main>
+<section id="overview" class="tab"><div class="tiles"><div class="glass tile "><div class="k">Batches</div><div class="v">3</div></div><div class="glass tile "><div class="k">Entries</div><div class="v">13</div></div><div class="glass tile "><div class="k">Addenda</div><div class="v">4</div></div><div class="glass tile "><div class="k">Total debits</div><div class="v">$1,619.47</div></div><div class="glass tile "><div class="k">Total credits</div><div class="v">$29,271.74</div></div><div class="glass tile bad"><div class="k">Errors</div><div class="v">5</div></div><div class="glass tile good"><div class="k">Warnings</div><div class="v">0</div></div></div><div class="glass panel"><h2>Totals reconciliation: stated vs computed</h2><div class="scroll"><table><thead><tr><th>Scope</th><th>Field</th><th>Stated</th><th>Computed</th><th>Status</th><th>Line:col</th><th>Check</th></tr></thead><tbody><tr class=""><td>Batch 1</td><td>Entry/Addenda Count</td><td class="num">10</td><td class="num">10</td><td><span class="tag ok">match</span></td><td class="num">13:5</td><td><code>NL020</code></td></tr><tr class=""><td>Batch 1</td><td>Entry Hash</td><td class="num">0089910413</td><td class="num">0089910413</td><td><span class="tag ok">match</span></td><td class="num">13:11</td><td><code>NL021</code></td></tr><tr class=""><td>Batch 1</td><td>Total Debit Entry Dollar Amount</td><td class="num">$0.00</td><td class="num">$0.00</td><td><span class="tag ok">match</span></td><td class="num">13:21</td><td><code>NL022</code></td></tr><tr class="bad"><td>Batch 1</td><td>Total Credit Entry Dollar Amount</td><td class="num">$23,104.59</td><td class="num">$23,094.59</td><td><span class="tag bad">mismatch</span></td><td class="num">13:33</td><td><code>NL023</code></td></tr><tr class=""><td>Batch 2</td><td>Entry/Addenda Count</td><td class="num">3</td><td class="num">3</td><td><span class="tag ok">match</span></td><td class="num">18:5</td><td><code>NL020</code></td></tr><tr class="bad"><td>Batch 2</td><td>Entry Hash</td><td class="num">0029970127</td><td class="num">0029970126</td><td><span class="tag bad">mismatch</span></td><td class="num">18:11</td><td><code>NL021</code></td></tr><tr class=""><td>Batch 2</td><td>Total Debit Entry Dollar Amount</td><td class="num">$1,619.47</td><td class="num">$1,619.47</td><td><span class="tag ok">match</span></td><td class="num">18:21</td><td><code>NL022</code></td></tr><tr class=""><td>Batch 2</td><td>Total Credit Entry Dollar Amount</td><td class="num">$0.00</td><td class="num">$0.00</td><td><span class="tag ok">match</span></td><td class="num">18:33</td><td><code>NL023</code></td></tr><tr class=""><td>Batch 3</td><td>Entry/Addenda Count</td><td class="num">4</td><td class="num">4</td><td><span class="tag ok">match</span></td><td class="num">24:5</td><td><code>NL020</code></td></tr><tr class=""><td>Batch 3</td><td>Entry Hash</td><td class="num">0009990068</td><td class="num">0009990068</td><td><span class="tag ok">match</span></td><td class="num">24:11</td><td><code>NL021</code></td></tr><tr class=""><td>Batch 3</td><td>Total Debit Entry Dollar Amount</td><td class="num">$0.00</td><td class="num">$0.00</td><td><span class="tag ok">match</span></td><td class="num">24:21</td><td><code>NL022</code></td></tr><tr class=""><td>Batch 3</td><td>Total Credit Entry Dollar Amount</td><td class="num">$6,177.15</td><td class="num">$6,177.15</td><td><span class="tag ok">match</span></td><td class="num">24:33</td><td><code>NL023</code></td></tr><tr class=""><td>File</td><td>Batch Count</td><td class="num">3</td><td class="num">3</td><td><span class="tag ok">match</span></td><td class="num">25:2</td><td><code>NL027</code></td></tr><tr class=""><td>File</td><td>Block Count</td><td class="num">3</td><td class="num">3</td><td><span class="tag ok">match</span></td><td class="num">25:8</td><td><code>NL028</code></td></tr><tr class="bad"><td>File</td><td>Entry/Addenda Count</td><td class="num">18</td><td class="num">17</td><td><span class="tag bad">mismatch</span></td><td class="num">25:14</td><td><code>NL029</code></td></tr><tr class=""><td>File</td><td>Entry Hash</td><td class="num">0129870607</td><td class="num">0129870607</td><td><span class="tag ok">match</span></td><td class="num">25:22</td><td><code>NL030</code></td></tr><tr class=""><td>File</td><td>Total Debit Entry Dollar Amount in File</td><td class="num">$1,619.47</td><td class="num">$1,619.47</td><td><span class="tag ok">match</span></td><td class="num">25:32</td><td><code>NL031</code></td></tr><tr class=""><td>File</td><td>Total Credit Entry Dollar Amount in File</td><td class="num">$29,271.74</td><td class="num">$29,271.74</td><td><span class="tag ok">match</span></td><td class="num">25:44</td><td><code>NL032</code></td></tr></tbody></table></div></div><div class="glass panel"><h2>Findings by category</h2><div class="scroll"><table><thead><tr><th>Category</th><th>Findings</th></tr></thead><tbody><tr><td>Record layout</td><td class="num">2</td></tr><tr><td>Totals and controls</td><td class="num">3</td></tr><tr><td>Routing check digits</td><td class="num">0</td></tr><tr><td>Transaction codes</td><td class="num">0</td></tr><tr><td>SEC code rules</td><td class="num">0</td></tr><tr><td>Trace numbers</td><td class="num">0</td></tr><tr><td>Dates and limits</td><td class="num">0</td></tr><tr><td>Duplicates</td><td class="num">0</td></tr></tbody></table></div></div></section>
+<section id="tree" class="tab"><div class="glass panel"><h2>File tree</h2><details open><summary>File broken-totals.ach <span class="meta">line 1; created 260302; destination 099900014; origin 099900014</span></summary><details open><summary>Batch 1 (9 entries) <a class="tag error" href="#f1" data-goto="f1">issue</a><span class="meta">line 2; SEC PPD; service class 220; EXAMPLE PAYROLL, PAYROLL; effective 260303</span></summary><div class="scroll"><table><thead><tr><th>Line</th><th>Code</th><th>Meaning</th><th>RDFI routing</th><th>Account</th><th>Name</th><th>Amount</th><th>Addenda</th><th>Trace</th><th></th></tr></thead><tbody><tr class=""><td class="num">3</td><td><code>22</code></td><td>checking credit (live)</td><td><code>099900470</code></td><td>...0089</td><td>EMPLOYEE 01</td><td class="num">$1,824.53</td><td class="num">1</td><td><code>099900010000001</code></td><td></td></tr><tr class=""><td class="num">5</td><td><code>22</code></td><td>checking credit (live)</td><td><code>099900687</code></td><td>...8586</td><td>EMPLOYEE 02</td><td class="num">$4,201.90</td><td class="num">0</td><td><code>099900010000002</code></td><td></td></tr><tr class=""><td class="num">6</td><td><code>32</code></td><td>savings credit (live)</td><td><code>099900687</code></td><td>...5521</td><td>EMPLOYEE 03</td><td class="num">$1,213.28</td><td class="num">0</td><td><code>099900010000003</code></td><td></td></tr><tr class=""><td class="num">7</td><td><code>22</code></td><td>checking credit (live)</td><td><code>099900111</code></td><td>...2818</td><td>EMPLOYEE 04</td><td class="num">$2,705.96</td><td class="num">0</td><td><code>099900010000004</code></td><td></td></tr><tr class=""><td class="num">8</td><td><code>22</code></td><td>checking credit (live)</td><td><code>099900522</code></td><td>...0593</td><td>EMPLOYEE 05</td><td class="num">$4,792.30</td><td class="num">0</td><td><code>099900010000005</code></td><td></td></tr><tr class=""><td class="num">9</td><td><code>32</code></td><td>savings credit (live)</td><td><code>099900522</code></td><td>...7868</td><td>EMPLOYEE 06</td><td class="num">$2,302.18</td><td class="num">0</td><td><code>099900010000006</code></td><td></td></tr><tr class=""><td class="num">10</td><td><code>22</code></td><td>checking credit (live)</td><td><code>099900522</code></td><td>...6066</td><td>EMPLOYEE 07</td><td class="num">$3,069.80</td><td class="num">0</td><td><code>099900010000007</code></td><td></td></tr><tr class=""><td class="num">11</td><td><code>22</code></td><td>checking credit (live)</td><td><code>099900111</code></td><td>...1184</td><td>EMPLOYEE 08</td><td class="num">$2,984.64</td><td class="num">0</td><td><code>099900010000008</code></td><td></td></tr><tr class=""><td class="num">12</td><td><code>23</code></td><td>checking credit (prenote)</td><td><code>099900522</code></td><td>...9357</td><td>EMPLOYEE 09</td><td class="num">$0.00</td><td class="num">0</td><td><code>099900010000009</code></td><td></td></tr></tbody></table></div></details><details open><summary>Batch 2 (3 entries) <a class="tag error" href="#f2" data-goto="f2">issue</a><span class="meta">line 14; SEC CCD; service class 225; EXAMPLE PAYROLL, SVC FEES; effective 260303</span></summary><div class="scroll"><table><thead><tr><th>Line</th><th>Code</th><th>Meaning</th><th>RDFI routing</th><th>Account</th><th>Name</th><th>Amount</th><th>Addenda</th><th>Trace</th><th></th></tr></thead><tbody><tr class=""><td class="num">15</td><td><code>27</code></td><td>checking debit (live)</td><td><code>099900470</code></td><td>...9309</td><td>CLIENT CO 1 FICT</td><td class="num">$526.70</td><td class="num">0</td><td><code>099900010000010</code></td><td></td></tr><tr class=""><td class="num">16</td><td><code>27</code></td><td>checking debit (live)</td><td><code>099900111</code></td><td>...7404</td><td>CLIENT CO 2 FICT</td><td class="num">$581.84</td><td class="num">0</td><td><code>099900010000011</code></td><td></td></tr><tr class=""><td class="num">17</td><td><code>27</code></td><td>checking debit (live)</td><td><code>099900687</code></td><td>...5374</td><td>CLIENT CO 3 FICT</td><td class="num">$510.93</td><td class="num">0</td><td><code>099900010000012</code></td><td></td></tr></tbody></table></div></details><details open><summary>Batch 3 (1 entries) <span class="meta">line 19; SEC CTX; service class 220; EXAMPLE PAYROLL, VENDOR PAY; effective 260303</span></summary><div class="scroll"><table><thead><tr><th>Line</th><th>Code</th><th>Meaning</th><th>RDFI routing</th><th>Account</th><th>Name</th><th>Amount</th><th>Addenda</th><th>Trace</th><th></th></tr></thead><tbody><tr class="bad"><td class="num">20</td><td><code>22</code></td><td>checking credit (live)</td><td><code>099900687</code></td><td>...4284</td><td>VENDOR SUPPLY</td><td class="num">$6,177.15</td><td class="num">3</td><td><code>099900010000013</code></td><td><a class="tag error" href="#f3" data-goto="f3">issue</a></td></tr></tbody></table></div></details></details></div></section>
+<section id="findings" class="tab"><div class="glass panel"><h2>Findings (5)</h2><article class="finding sev-error" id="f1"><div class="fhead"><span class="tag error">error</span><code>NL023</code><strong>Batch total credit amount does not match</strong><span class="loc">line 13, col 33-44</span> <span class="loc">Total Credit Entry Dollar Amount</span></div><p class="msg">Batch 1: Total Credit Entry Dollar Amount states $23,104.59; computed $23,094.59</p><pre class="rec"><span class="ruler">         1         2         3         4         5         6         7         8         9    
+1234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234</span>
+82200000100089910413000000000000<mark>000002310459</mark>9000000001<span class="sp">·························</span>099900010000001
+<span class="caret">                                ^^^^^^^^^^^^</span></pre></article><article class="finding sev-error" id="f2"><div class="fhead"><span class="tag error">error</span><code>NL021</code><strong>Batch entry hash does not match</strong><span class="loc">line 18, col 11-20</span> <span class="loc">Entry Hash</span></div><p class="msg">Batch 2: Entry Hash states 0029970127; computed 0029970126</p><pre class="rec"><span class="ruler">         1         2         3         4         5         6         7         8         9    
+1234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234</span>
+8225000003<mark>0029970127</mark>0000001619470000000000009000000001<span class="sp">·························</span>099900010000002
+<span class="caret">          ^^^^^^^^^^</span></pre></article><article class="finding sev-error" id="f3"><div class="fhead"><span class="tag error">error</span><code>NL001</code><strong>Record is not exactly 94 characters</strong><span class="loc">line 22, col 95</span></div><p class="msg">Record is 95 characters; expected 94</p><pre class="rec"><span class="ruler">         1         2         3         4         5         6         7         8         9    
+1234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234</span>
+705REF*IV*INV-0002~<span class="sp">································································</span>00020000013<mark><span class="sp">·</span></mark>
+<span class="caret">                                                                                              ^</span></pre></article><article class="finding sev-error" id="f4"><div class="fhead"><span class="tag error">error</span><code>NL029</code><strong>File control entry/addenda count does not match</strong><span class="loc">line 25, col 14-21</span> <span class="loc">Entry/Addenda Count</span></div><p class="msg">File: Entry/Addenda Count states 18; computed 17</p><pre class="rec"><span class="ruler">         1         2         3         4         5         6         7         8         9    
+1234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234</span>
+9000003000003<mark>00000018</mark>0129870607000000161947000002927174<span class="sp">·······································</span>
+<span class="caret">             ^^^^^^^^</span></pre></article><article class="finding sev-error" id="f5"><div class="fhead"><span class="tag error">error</span><code>NL009</code><strong>File is not padded to a multiple of 10 lines with 9-filler</strong><span class="loc">line 29, col 1</span></div><p class="msg">File has 29 lines; add 1 filler line(s) of 9s to reach 30</p><pre class="rec"><span class="ruler">         1         2         3         4         5         6         7         8         9    
+1234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234</span>
+<mark>9</mark>999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999
+<span class="caret">^</span></pre></article></div></section>
+</main>
+<footer>Generated by nacha-lint. Format checks only; not a substitute for your bank's or ODFI's file validation, and not legal or compliance advice.</footer>
+</div>
+<script>
+(function(){
+  var root=document.documentElement; root.classList.add('js');
+  var q=new URLSearchParams(location.search);
+  var t=q.get('theme'); if(t==='dark'||t==='light'){root.setAttribute('data-theme',t);}
+  var tabs=[].slice.call(document.querySelectorAll('section.tab'));
+  var links=[].slice.call(document.querySelectorAll('nav.pills a'));
+  function show(id){
+    tabs.forEach(function(s){s.hidden=s.id!==id;});
+    links.forEach(function(a){a.classList.toggle('active',a.getAttribute('data-tab')===id);});
+  }
+  var start=q.get('tab')||location.hash.slice(1)||'overview';
+  if(!document.getElementById(start)||tabs.map(function(s){return s.id;}).indexOf(start)<0){start='overview';}
+  show(start);
+  links.forEach(function(a){a.addEventListener('click',function(e){
+    e.preventDefault(); var id=a.getAttribute('data-tab'); show(id);
+    try{history.replaceState(null,'','#'+id);}catch(err){}
+  });});
+  [].slice.call(document.querySelectorAll('a[data-goto]')).forEach(function(a){a.addEventListener('click',function(e){
+    e.preventDefault(); show('findings');
+    var el=document.getElementById(a.getAttribute('data-goto')); if(el){el.scrollIntoView({block:'center'});}
+  });});
+  var btn=document.getElementById('theme');
+  btn.addEventListener('click',function(){
+    var cur=root.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+    root.setAttribute('data-theme',cur==='dark'?'light':'dark');
+  });
+})();
+</script>
+</body>
+</html>

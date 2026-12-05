@@ -1,0 +1,31 @@
+# nacha-lint configuration example. Every value here is a setting, not a statement of the rules.
+# Check the current limits and codes with your ODFI before relying on them.
+
+[same_day]
+# auto: a batch is treated as same-day when its effective entry date equals the file creation date.
+mode = "auto"
+# Placeholder per-entry limit in dollars. Set it to the limit your ODFI gives you.
+limit = "1000000.00"
+
+# SEC codes with rules. Codes not listed here get a warning (NL060) and skip SEC-specific checks.
+[sec.PPD]
+max_addenda = 1
+[sec.CCD]
+max_addenda = 1
+[sec.WEB]
+max_addenda = 1
+[sec.TEL]
+max_addenda = 0
+[sec.CTX]
+max_addenda = 9999
+addenda_count_field = true
+
+# Extra transaction codes (for example general ledger or loan codes) your ODFI accepts.
+# Uncomment and adjust; nothing beyond checking (2x) and savings (3x) is allowed by default.
+# [transaction_codes]
+# "42" = { account = "gl", direction = "credit", kind = "live" }
+# "47" = { account = "gl", direction = "debit", kind = "live" }
+
+# Per-check severity: error, warning, info or off.
+[severity]
+NL090 = "warning"

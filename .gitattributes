@@ -1,0 +1,3 @@
+* text=auto eol=lf
+*.ach text eol=lf
+*.png binary
