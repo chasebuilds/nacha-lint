@@ -281,6 +281,11 @@ default; set `NL009 = "warning"` or `"off"` if your bank does not require it.
 - It does not verify that a routing number belongs to a real institution, or that an account exists.
 - Not legal or compliance advice.
 
+## Related projects
+
+- [bank-rules](https://github.com/chasebuilds/bank-rules): bank feed rule engine
+- [ledger-recon](https://github.com/chasebuilds/ledger-recon): bank vs books reconciliation
+
 ## License
 
 MIT. See [LICENSE](LICENSE).
